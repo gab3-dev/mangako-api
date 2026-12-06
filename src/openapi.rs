@@ -9,7 +9,6 @@ use crate::{
         MangaCreatorResponse, MangaLocalizationResponse, MangaResponse, MangaVolumeResponse,
         UpdateMangaRequest, UpdateMangaVolumeRequest,
     },
-    mercadolivre::{Offer, OffersResponse},
     operations::{FallbackStatsResponse, RequestMetricsResponse},
 };
 
@@ -34,8 +33,7 @@ use crate::{
         crate::manga::update_manga_volume,
         crate::manga::delete_manga_volume,
         crate::manga::mangadex_fallback_stats,
-        crate::manga::request_metrics,
-        crate::shopping::search_mercadolivre_offers
+        crate::manga::request_metrics
     ),
     components(
         schemas(
@@ -54,15 +52,12 @@ use crate::{
             MangaResponse,
             MangaVolumeResponse,
             FallbackStatsResponse,
-            RequestMetricsResponse,
-            Offer,
-            OffersResponse
+            RequestMetricsResponse
         )
     ),
     modifiers(&SecurityAddon),
     tags(
-        (name = "manga", description = "Manga catalog search and detail endpoints"),
-        (name = "shopping", description = "Shopping offer search")
+        (name = "manga", description = "Manga catalog search and detail endpoints")
     )
 )]
 pub struct ApiDoc;

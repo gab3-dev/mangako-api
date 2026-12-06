@@ -110,6 +110,8 @@ Back up the `cover-data` Docker volume together with PostgreSQL. Removing that v
 
 ### Mercado Livre offers
 
+The Mercado Livre integration is currently disabled in the deployed API; the route is unavailable and OAuth renewal is stopped. The following describes the retained integration for future use.
+
 `GET /shopping/mercado-livre/offers?title=Frieren&volume=15&locale=pt-BR`
 accepts the existing API read token and returns a camelCase response with
 `query`, `fetchedAt`, `volumeSpecific`, and `offers`. Each offer includes the

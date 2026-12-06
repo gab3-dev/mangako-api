@@ -3,6 +3,60 @@ use sqlx::postgres::PgPoolOptions;
 use tower::ServiceExt;
 
 #[tokio::test]
+async fn production_router_does_not_expose_marketplace() {
+    use mangako_api::{
+        auth::AuthConfig, cover_storage::CoverStorage, operations::OperationalConfig,
+    };
+    let pool = PgPoolOptions::new()
+        .connect_lazy("postgres://mangako:mangako@localhost:5432/mangako_api")
+        .unwrap();
+    let app = mangako_api::api::router_with_mangadex_proxy(
+        pool,
+        AuthConfig {
+            read_token: "read-token".into(),
+            write_token: "write-token".into(),
+        },
+        OperationalConfig::default(),
+        CoverStorage::new(
+            "/tmp/mangako-test-covers".into(),
+            "http://localhost/media".into(),
+            1024,
+        ),
+        None,
+    );
+    let response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/shopping/mercado-livre/offers?title=Test")
+                .header("authorization", "Bearer read-token")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), axum::http::StatusCode::NOT_FOUND);
+    let response = app
+        .oneshot(
+            Request::builder()
+                .uri("/api-docs/openapi.json")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    let spec: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert!(
+        spec["paths"]
+            .get("/shopping/mercado-livre/offers")
+            .is_none()
+    );
+}
+
+#[tokio::test]
 async fn health_returns_ok() {
     let pool = PgPoolOptions::new()
         .connect_lazy("postgres://mangako:mangako@localhost:5432/mangako_api")

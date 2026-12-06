@@ -290,20 +290,24 @@ fn build_router(
         ));
     }
 
-    Router::new()
+    let router = Router::new()
         .route("/health", get(health))
         .merge(SwaggerUi::new("/docs").url("/api-docs/openapi.json", ApiDoc::openapi()))
         .merge(read_catalog)
         .merge(write_catalog)
-        .merge(stats)
-        .merge(shopping)
-        .with_state(AppState {
-            manga_service,
-            fallback_metrics,
-            request_metrics,
-            cover_storage,
-            mercadolivre_client,
-        })
+        .merge(stats);
+    let router = if mercadolivre_client.is_some() {
+        router.merge(shopping)
+    } else {
+        router
+    };
+    router.with_state(AppState {
+        manga_service,
+        fallback_metrics,
+        request_metrics,
+        cover_storage,
+        mercadolivre_client,
+    })
 }
 
 async fn health() -> &'static str {
